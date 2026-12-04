@@ -1,0 +1,38 @@
+# Scientific archives and generated products
+/raw/
+/reports/
+/logs/
+/state/
+/exports/
+/candidates/
+/cumulative/
+/crossmatch/
+
+# Database contents — retain SQL schemas
+/database/*
+!/database/*.sql
+
+# Temporary test environments
+/tests/recovery-*/
+/tests/checkpoint-test-*/
+
+# Python runtime artifacts
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Credentials and private configuration
+.env
+.env.*
+*.pem
+*.key
+/config/secrets*
+/config/credentials*
+/config/local.*
+
+# Temporary files
+*.tmp
+*.bak
+*.swp
+*~

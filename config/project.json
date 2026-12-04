@@ -1,0 +1,25 @@
+{
+    "project": "RadioAstronomyDataAnalysis",
+    "config_version": 1,
+    "acquisition_host": "sable-hp",
+    "project_root": "/home/sable/radio-live",
+    "storage": {
+        "warning_bytes": 16106127360,
+        "maximum_bytes": 21474836480,
+        "minimum_free_bytes": 53687091200
+    },
+    "acquisition": {
+        "enabled": false,
+        "maximum_response_bytes": 16777216,
+        "timeout_seconds": 30,
+        "maximum_attempts": 3,
+        "concurrent_workers": 1,
+        "verify_tls": true,
+        "allow_bulk_spectral_downloads": false,
+        "allow_automatic_data_deletion": false
+    },
+    "timestamps": {
+        "acquisition_timezone": "UTC",
+        "preserve_native_observation_times": true
+    }
+}
