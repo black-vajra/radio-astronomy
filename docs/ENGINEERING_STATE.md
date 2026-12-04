@@ -177,3 +177,23 @@ any canonical database migration.
 - Next step: temporary schema-2 operational validation.
 
 This entry supersedes the earlier PARTIAL compatibility status.
+
+## 2026-12-04 — GitHub integration
+
+- Canonical repository: https://github.com/black-vajra/radio-astronomy
+- Authoritative acquisition host: sable-hp
+- Authoritative acquisition workspace: /home/sable/radio-live
+- Primary branch: main
+- Initial commit: cdb20ce
+- Dedicated repository SSH authentication: PASS
+- Preliminary credential audit: PASS
+- Scientific data exclusion: PASS
+- Initial Git commit: PASS
+- GitHub write access: PASS
+- Initial remote push: PASS
+- Scientific database migration: NOT PERFORMED
+- Automatic acquisition: DISABLED
+
+The radio astronomy repository remains independent
+of Rubin/Fink. Multiwavelength interoperability will
+be developed through documented interfaces.

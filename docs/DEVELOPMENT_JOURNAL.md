@@ -312,3 +312,17 @@ This entry supersedes the earlier PARTIAL status.
 Next session begins with temporary schema-2 operational
 validation, followed by a fresh recovery snapshot and,
 subject to successful validation, canonical migration.
+
+## 2026-12-04 — Repository establishment
+
+Established black-vajra/radio-astronomy on GitHub.
+Published the initial 18-file engineering baseline
+containing 4764 lines of source and documentation.
+
+Scientific archives, raw payloads, generated reports,
+runtime state and credentials remain outside Git.
+
+The Pavilion remains the authoritative acquisition
+host. Z890 integration is the next infrastructure
+milestone. Existing scientific validation gates
+remain unchanged.
