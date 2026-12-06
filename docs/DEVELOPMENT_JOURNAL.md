@@ -462,3 +462,150 @@ and idempotency tests pass.
 9. Only then enable and validate recurring acquisition.
 
 No claim of production multi-observatory acquisition is made.
+
+
+## 2026-12-06 — Coordinated scientific mission reconciliation
+
+### RAD-RECON-001: Repository and runtime baseline
+
+Authenticated GitHub access independently verified.
+
+Repository:
+black-vajra/radio-astronomy
+
+Pre-reconciliation HEAD:
+ebfc066d516e2a9701cacad62b5e1f353e104a43
+
+Local and remote committed history synchronized.
+
+Runtime verified on sable-hp:
+
+- SableLinux kernel 6.16.1-sable-beta1-test1.
+- Python 3.13.7.
+- SQLite 3.47.0.
+- Approximately 250 GiB available storage.
+- Approximately 26 MiB project footprint.
+
+### RAD-RECON-002: Scientific archive validation
+
+Verified 2026-12-06T16:14:20Z.
+
+- Canonical schema version: 1.
+- Observations: 5045.
+- Native source records: 5045.
+- Observation provenance links: 5070.
+- Registered raw payloads: 4.
+- Fetch runs: 9.
+- SQLite quick_check: PASS.
+- Foreign-key violations: zero.
+
+No active acquisition processes or matching recurring
+acquisition timers were detected.
+
+User systemd bus accessible after explicitly supplying
+the runtime environment variables.
+
+User lingering remains disabled.
+
+Two existing same-machine recovery snapshots identified.
+Independent physical backup protection remains unverified.
+
+### Unpublished provider development preserved
+
+The following three scripts remain untracked and
+outside the documentation reconciliation commit.
+
+scripts/gaia_query.py:
+571f0cb3bf86a3c1d49982e86a6fb5ae7c6ff064ad333cbde5a52abd0f13b865
+
+scripts/mast_query.py:
+20ab39216664993a17663d1fee84fafca9fe1caa72e2f7c112abaa1fa52db663
+
+scripts/vo_coverage.py:
+97236a3665eb6dedc1df172c96bdae9da852ab1b2046c0a8220f073741af2b67
+
+### Scientific mission
+
+Reconciled Radio Astronomy responsibilities with
+Rubin Observatory Data Analysis and CISI/ASTROSEC.
+
+Expanded the documented research mission to include
+radio and optical SETI, technosignatures, broader
+external observatory acquisition and multi-observatory
+scientific evidence research.
+
+Preserved existing CHIME investigations, provider
+experiments and RAD-P23 engineering acceptance gates.
+
+Rubin/Fink acquisition remains independent.
+
+The existing Euclid installation on pots remains
+operational pending a separately authorized transfer.
+
+### Foundational documentation
+
+Updated:
+
+- README.md
+- docs/ARCHITECTURE.md
+- docs/ENGINEERING_STATE.md
+- docs/DATA_SOURCES.md
+- docs/DEVELOPMENT_JOURNAL.md
+
+Created:
+
+- docs/OBJECTIVES.md
+
+No scientific software, database schemas, acquisition
+services or scheduled operations were modified.
+
+Cross-project evidence interfaces, integrity and recovery
+requirements, repository-backed ChatGPT resources and
+publication validation remain pending.
+
+### Cross-project scientific evidence specification
+
+Retrieved the published Rubin specification 0.1
+through authenticated GitHub access.
+
+Compatibility baseline:
+bf44b4cc84e77717ba79f256be389816fcf24f44
+
+Defined Radio Astronomy evidence production,
+targeted acquisition requirements, independent
+Z890 analysis exports and CISI/ASTROSEC evidence
+consumption requirements.
+
+Preserved the common evidence envelope, manifest
+requirements and scientific evidence classifications.
+
+Specification:
+docs/CROSS-PROJECT-EVIDENCE.md
+
+These remain proposed requirements, not implemented
+acquisition or transport dependencies.
+
+No scientific software, databases or services changed.
+
+### Integrity and recovery reconciliation
+
+Documented verified scientific archive integrity,
+existing local recovery snapshots and outstanding
+independent backup requirements.
+
+Preserved the planned Z890 SableLinux transition
+without relocating Pavilion acquisition.
+
+Prepared repository-backed ChatGPT project instructions
+and reusable engineering continuation resources.
+
+Created:
+
+- docs/INTEGRITY-AND-RECOVERY.md
+- chatgpt/PROJECT_CARD.md
+- chatgpt/INITIAL_PROMPT.md
+
+No scientific databases, acquisition services,
+storage devices or provider scripts were modified.
+
+Final publication validation remains pending.

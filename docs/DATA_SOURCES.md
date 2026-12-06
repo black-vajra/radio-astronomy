@@ -1,3 +1,71 @@
+# Coordinated data-source responsibilities
+
+Established: 2026-12-06.
+
+Radio Astronomy is responsible for broader external
+astronomical observatory API integration, scientific
+archive acquisition and longitudinal evidence preservation
+under the coordinated research mission.
+
+Existing provider work remains preserved.
+
+## Provider evidence maturity
+
+Distinguish:
+
+- Provider identified.
+- Connectivity verified.
+- Interface or schema discovered.
+- Metadata query validated.
+- Scientific product acquired.
+- Scientific product independently validated.
+- Canonical ingestion validated.
+- Replay and recovery validated.
+- Recurring acquisition validated.
+
+Do not describe a provider as operational solely
+because its API responds or a metadata query succeeds.
+
+## Existing research priorities
+
+Preserve CHIME, ALMA, ASKAP/CASDA, Gaia, MAST,
+NRAO, VizieR, NASA CDAWeb, Voyager and New Horizons
+research and engineering evidence.
+
+Preserve the unpublished Gaia, MAST and virtual
+observatory coverage prototypes for later review.
+
+External provider integrations require scientific
+justification, documented access conditions,
+appropriate request limits, provenance preservation
+and independently validated acquisition controls.
+
+## Euclid transition
+
+The existing Euclid installation on Kubuntu pots
+remains operational under Rubin until a separately
+authorized and validated transfer of acquisition
+responsibility.
+
+No new Euclid acquisition deployment is authorized
+by this documentation reconciliation.
+
+## Scientific evidence requirements
+
+Provider metadata, catalogue associations, coverage
+information, qualified non-detections and acquired
+measurements must remain explicitly distinguishable.
+
+Preserve native source identifiers, observation
+epochs, coordinate frames, time scales, units,
+uncertainties, quality flags and provenance.
+
+---
+
+The earlier provider inventory follows.
+
+---
+
 # Data Source Registry
 
 Status reflects experiments completed by 2026-12-06.

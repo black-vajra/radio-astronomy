@@ -1,3 +1,65 @@
+# Coordinated architecture reconciliation
+
+Established: 2026-12-06.
+
+## Coordinated research projects
+
+Radio Astronomy / Optical SETI Research:
+https://github.com/black-vajra/radio-astronomy
+
+Rubin Observatory Data Analysis:
+https://github.com/black-vajra/rubin-fink-astronomy
+
+Critical Infrastructure Security Intelligence:
+https://github.com/black-vajra/critical-infrastructure-security-intelligence
+
+Maintain independent repositories, databases,
+configuration, scientific acquisition and services.
+
+Provide relevant independently validated observational
+evidence to Rubin for candidate investigations,
+cross-catalogue correlation and scientific analysis.
+
+Consume relevant independently validated CISI
+intelligence concerning scientific infrastructure,
+archive availability, security and evidence integrity.
+
+Do not establish mandatory cross-project operational
+dependencies.
+
+The existing Euclid installation on Kubuntu pots remains
+operational until a separately authorized and validated
+transfer of acquisition responsibility.
+
+
+## Hardware and operational boundaries
+
+The Pavilion, sable-hp, remains the independent
+authoritative acquisition environment.
+
+The Z890 is the intended higher-computation
+scientific analysis environment.
+
+General-purpose external astronomical acquisition
+belongs to Radio Astronomy.
+
+Rubin retains responsibility for Rubin/Fink
+observations and its own scientific classifications.
+
+CISI retains responsibility for specialized
+defensive scientific infrastructure intelligence.
+
+Preserve immutable original evidence and validated,
+version-aware supplemental evidence.
+
+Do not create a shared mandatory operational database
+between the three projects.
+
+The existing architecture and engineering design
+are preserved below.
+
+---
+
 # Radio Astronomy Acquisition Architecture
 
 Status: consolidation proposed; not yet fully implemented.
@@ -85,3 +147,30 @@ The Z890 consumes consistent, checksummed snapshots.
 Scientific analysis products remain separately versioned.
 Neither a new catalog release nor a successful metadata query
 automatically constitutes a new astronomical observation.
+
+## Cross-project evidence specification
+
+See [Cross-project scientific evidence interfaces](CROSS-PROJECT-EVIDENCE.md).
+
+The proposed interface is compatible with Rubin's
+specification version 0.1.
+
+Radio Astronomy produces independently validated
+scientific evidence and consumes relevant defensive
+CISI/ASTROSEC intelligence.
+
+Longitudinal acquisition and targeted scientific
+acquisition remain distinct operational modes.
+
+No automated cross-project dependency is established.
+
+## Scientific integrity and recovery
+
+See [Scientific integrity and recovery](INTEGRITY-AND-RECOVERY.md).
+
+Preserve independently recoverable scientific evidence.
+Existing local snapshots are not independent physical
+backups.
+
+The proposed broader Z890 backup infrastructure must
+not introduce a mandatory acquisition dependency.

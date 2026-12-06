@@ -2,6 +2,71 @@
 
 Independent, reproducible public-data radio astronomy research.
 
+## Coordinated scientific mission
+
+Established: 2026-12-06.
+
+Radio Astronomy / Optical SETI Research conducts
+independent, reproducible astronomical research using
+publicly accessible observatory data, scientific archives
+and independently validated supplemental evidence.
+
+The project contributes to a coordinated scientific
+mission investigating:
+
+- Extraterrestrial life and intelligence.
+- Radio SETI, optical SETI and technosignatures.
+- Exoplanets, exomoons and potentially habitable worlds.
+- Astrobiology and biosignatures.
+- Interstellar and potentially intergalactic objects.
+- Undiscovered planetary bodies and Planet Nine.
+- The outer solar system, icy moons and Titan.
+- Radio, optical, millimeter and submillimeter astronomy.
+- Optical and laser communications.
+- Pulsars, astronomical timing and navigation.
+- Fast radio bursts and unusual astronomical phenomena.
+
+The project assumes primary responsibility for broader
+external observatory API integration, scientific archive
+acquisition, public catalogue acquisition and longitudinal
+multi-observatory evidence preservation.
+
+Rubin/Fink acquisition remains the responsibility of
+the independent Rubin Observatory Data Analysis project.
+
+Scientific infrastructure cybersecurity research remains
+the responsibility of CISI, with ASTROSEC as its central
+analytical focus.
+
+## Coordinated research projects
+
+Radio Astronomy / Optical SETI Research:
+https://github.com/black-vajra/radio-astronomy
+
+Rubin Observatory Data Analysis:
+https://github.com/black-vajra/rubin-fink-astronomy
+
+Critical Infrastructure Security Intelligence:
+https://github.com/black-vajra/critical-infrastructure-security-intelligence
+
+Maintain independent repositories, databases,
+configuration, scientific acquisition and services.
+
+Provide relevant independently validated observational
+evidence to Rubin for candidate investigations,
+cross-catalogue correlation and scientific analysis.
+
+Consume relevant independently validated CISI
+intelligence concerning scientific infrastructure,
+archive availability, security and evidence integrity.
+
+Do not establish mandatory cross-project operational
+dependencies.
+
+The existing Euclid installation on Kubuntu pots remains
+operational until a separately authorized and validated
+transfer of acquisition responsibility.
+
 ## Hardware responsibilities
 
 - HP Pavilion `sable-hp`: authoritative acquisition, raw preservation,
@@ -38,3 +103,30 @@ and docs/DEVELOPMENT_JOURNAL.md for chronological evidence.
 
 Discovery, connectivity and metadata queries must never be
 misrepresented as completed scientific-data ingestion.
+
+
+## Scientific research charter
+
+See [Scientific objectives](docs/OBJECTIVES.md).
+
+The expanded mission preserves existing engineering
+acceptance gates and scientific evidence standards.
+
+No new acquisition capability is implied solely by
+this mission reconciliation.
+
+## Cross-project evidence exchange
+
+See [Cross-project evidence interfaces](docs/CROSS-PROJECT-EVIDENCE.md)
+for proposed scientific evidence production, validation,
+export and defensive-intelligence consumption requirements.
+
+## Engineering and research continuity
+
+- [Scientific integrity and recovery](docs/INTEGRITY-AND-RECOVERY.md)
+- [ChatGPT project card](chatgpt/PROJECT_CARD.md)
+- [Initial engineering continuation prompt](chatgpt/INITIAL_PROMPT.md)
+
+The Pavilion remains the authoritative acquisition host.
+The planned Z890 operating environment transition does
+not relocate Pavilion acquisition infrastructure.
