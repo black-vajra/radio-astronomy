@@ -326,3 +326,139 @@ The Pavilion remains the authoritative acquisition
 host. Z890 integration is the next infrastructure
 milestone. Existing scientific validation gates
 remain unchanged.
+
+## 2026-12-05/06 — Multi-observatory discovery and architecture checkpoint
+
+Host: sable-hp
+Project: /home/sable/radio-live
+Work initiated through SSH from Kubuntu Z890.
+
+### CHIME inventory and operations
+
+Observed canonical schema version 1:
+- 5,045 observations.
+- 5,045 source records.
+- 4 raw payloads.
+- 9 fetch runs.
+- 5,070 observation links.
+- One registered catalog release.
+
+Remote inventory:
+- Catalog 2: 5,045.
+- Outriggers: 83.
+- Baseband: 140.
+- Repeaters: 25.
+- Catalog 1: 600.
+
+Five successful inventory checks had identical payload hashes.
+No inventory changes were detected.
+
+Automatic acquisition remained disabled. Remote polling was
+disabled. No timers were listed. The experimental monitor
+service reported auto-restart with RestartUSec=1d.
+
+Conclusion: the current catalog archive is intact, but recurring
+scientific acquisition is not operational. Catalog inventory
+stability does not establish absence of newly observed FRBs.
+
+### Recovery
+
+A compressed project snapshot was created under the user's
+radio-backups snapshot directory. SHA-256 verification,
+restored-file comparison and restored SQLite integrity checks
+were reported successful. Canonical database checksum remained
+unchanged.
+
+### ALMA
+
+Anonymous TAP preflight succeeded.
+Positive-control coverage returned 20 products.
+Rubin candidate 170666303755911200 returned four products.
+Four observation identities were characterized, including
+Band 7 products associated with proposal 2012.1.00602.S.
+No scientific products downloaded.
+
+### ASKAP / CASDA
+
+Anonymous TAP connectivity and schema discovery succeeded.
+200 table entries were returned, with possible truncation.
+Priority scientific schemas and 203 column definitions were
+retrieved.
+EMU and RACS-Mid positive controls recovered.
+No matching catalog sources were returned within 60 arcseconds
+of the Rubin candidate.
+No images downloaded.
+
+### Gaia
+
+Initial endpoint returned HTTP 503.
+Alternative ARI TAP service succeeded.
+Candidate query returned four sources within 60 arcseconds.
+One source was approximately 0.0459 arcseconds away.
+This is a positional match requiring astrometric and scientific
+validation, not a confirmed physical association.
+
+### MAST
+
+Positive-control and candidate archival queries succeeded.
+Candidate region returned 29 observations, including TESS,
+SDSS, Pan-STARRS, GALEX and HLSP records.
+No scientific products downloaded.
+
+### NRAO and VizieR
+
+NRAO anonymous TAP and ObsCore schema discovery succeeded.
+Subsequent metadata query timed out.
+VizieR schema request timed out.
+These remain incomplete.
+
+### NASA CDAWeb, Voyager and New Horizons
+
+NASA observatory inventory initially required parser correction.
+The corrected inventory returned 72 observatory groups.
+
+Voyager dataset discovery:
+42 Voyager 1 datasets.
+PWS low-frequency dataset variables identified.
+A Voyager 1 PWS original CDF file for June 1, 2026 was identified.
+No file downloaded.
+
+New Horizons dataset discovery:
+24 datasets, including SWAP solar-wind and PEPSSI particle
+measurements extending into 2025.
+Scientific variables were identified.
+No scientific data downloaded.
+
+### Scientific opportunities
+
+Preserve candidate-area archival coverage for later
+cross-correlation. Preserve Voyager and New Horizons dataset
+identifiers for future heliophysics research.
+
+Do not treat metadata discovery as scientific acquisition.
+Do not interpret positional matches as physical associations.
+Do not describe catalog stability as absence of new events.
+
+### Engineering decisions
+
+Suspend additional provider discovery temporarily.
+Prioritize acquisition reliability and reusable architecture.
+Prefer one authoritative acquisition database unless schema
+inspection demonstrates a clear need for separation.
+Keep immutable provider payloads and versioned analysis outputs.
+Do not enable unattended acquisition before manual recovery
+and idempotency tests pass.
+
+### Next session — RAD-P23
+
+1. Verify Git state, documentation and backups.
+2. Inventory all scripts, configurations and provider prototypes.
+3. Inspect canonical database schema and migration history.
+4. Diagnose monitor auto-restart and absence of timers.
+5. Complete CHIME catalog ingestion.
+6. Define reusable provider adapter interface.
+7. Implement one non-CHIME provider end-to-end.
+8. Validate transactional ingestion, replay, recovery and exports.
+9. Only then enable and validate recurring acquisition.
+
+No claim of production multi-observatory acquisition is made.
