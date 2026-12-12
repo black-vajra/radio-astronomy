@@ -8,7 +8,9 @@ from datetime import datetime, timezone, timedelta
 
 ROOT = Path.home() / "radio-live"
 
-VERSION = "0.1.0"
+VERSION = "0.2.0"
+
+from chime_history import select_baseline
 
 TASKS = {
     "local_health": {
@@ -39,13 +41,33 @@ def history(task):
 
     for path in (ROOT / "reports").glob(task["pattern"]):
 
-        report = json.loads(path.read_text())
-        stamp = parse_time(report[task["timestamp"]])
+        try:
+            report = json.loads(path.read_text())
+
+            if not isinstance(report, dict):
+                raise ValueError("Invalid report structure")
+
+            stamp = parse_time(report[task["timestamp"]])
+
+        except (OSError, ValueError, TypeError, KeyError) as exc:
+            print(f"[WARNING] Rejected report {path.name}: {exc}")
+            continue
 
         attempts.append(stamp)
 
-        if report.get("status") == "PASS":
+        if (
+            task["pattern"] != "chime-monitor-*.json"
+            and report.get("status") == "PASS"
+        ):
             successes.append(stamp)
+
+    if task["pattern"] == "chime-monitor-*.json":
+        baseline, rejected = select_baseline(ROOT)
+
+        if baseline is not None:
+            successes.append(
+                parse_time(baseline.completed_utc)
+            )
 
     return (
         max(attempts, default=None),
@@ -147,11 +169,12 @@ def main():
     print("Network requests: 0")
     print("Automatic acquisition: disabled")
 
-parser = argparse.ArgumentParser()
-parser.add_argument("--self-test", action="store_true")
-args = parser.parse_args()
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--self-test", action="store_true")
+    args = parser.parse_args()
 
-if args.self_test:
-    self_test()
-else:
-    main()
+    if args.self_test:
+        self_test()
+    else:
+        main()

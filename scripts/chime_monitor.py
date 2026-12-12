@@ -15,10 +15,21 @@ from urllib.error import HTTPError
 
 import chime_acquire as adapter
 
+from dataclasses import asdict
+
+from chime_metadata import (
+    decode_inventory,
+    validate_inventory,
+    compare_inventories,
+    VERSION as METADATA_VERSION,
+)
+
+from chime_history import select_baseline
+
 ROOT = adapter.ROOT
 DB = adapter.DB
 
-VERSION = "0.1.0"
+VERSION = "0.2.0"
 URL = "https://chime-frb.ca/api/v1/catalogs"
 LIMIT = 1048576
 
@@ -65,7 +76,11 @@ def main():
         "request_url": URL,
         "database_sha256": before,
         "status": "FAIL",
-        "http_status": None
+        "http_status": None,
+        "transport_status": "FAIL",
+        "metadata_status": "UNKNOWN",
+        "revision_status": "UNKNOWN",
+        "metadata_validator_version": METADATA_VERSION,
     }
 
     print("RAD-P10-001 — CHIME CATALOG MONITOR")
@@ -109,6 +124,8 @@ def main():
         if len(payload) > LIMIT:
             raise RuntimeError("Response exceeds limit")
 
+        report["transport_status"] = "PASS"
+
         sha = digest(payload)
 
         path = (
@@ -135,7 +152,50 @@ def main():
             path.relative_to(ROOT)
         )
 
-        data = json.loads(payload)
+        try:
+            data = decode_inventory(payload)
+
+        except (ValueError, UnicodeError) as exc:
+            report["metadata_status"] = "INVALID"
+            raise RuntimeError(
+                f"Invalid provider JSON: {exc}"
+            ) from exc
+
+        validation = validate_inventory(data)
+
+        report["metadata_status"] = validation.status
+        report["metadata_validation"] = asdict(validation)
+
+        if validation.complete:
+
+            baseline, rejected = select_baseline(
+                ROOT,
+                before=datetime.fromisoformat(started)
+            )
+
+            report["baseline_rejected_count"] = len(rejected)
+            report["baseline_rejections"] = list(rejected[:20])
+
+            if baseline is not None:
+
+                report["comparison_baseline"] = {
+                    "report_path": str(
+                        baseline.report_path.relative_to(ROOT)
+                    ),
+                    "payload_sha256": baseline.payload_sha256,
+                    "completed_utc": baseline.completed_utc,
+                }
+
+            revision = compare_inventories(
+                data,
+                baseline.inventory if baseline else None
+            )
+
+            report["revision_status"] = revision.status
+            report["revision_comparison"] = asdict(revision)
+
+        else:
+            report["revision_status"] = "UNKNOWN"
 
         print("\n=== REMOTE CATALOG INVENTORY ===")
         print("Root type:", type(data).__name__)
@@ -180,7 +240,11 @@ def main():
         for row in report["local_catalogs"]:
             print(json.dumps(row))
 
-        report["status"] = "PASS"
+        report["status"] = {
+            "COMPLETE": "PASS",
+            "DEGRADED": "DEGRADED",
+            "INVALID": "FAIL",
+        }[report["metadata_status"]]
 
     except Exception as exc:
 
@@ -222,6 +286,22 @@ def main():
     print("\n=== MONITOR RESULT ===")
     print("Status:", report["status"])
     print("HTTP status:", report["http_status"])
+    print("Transport status:", report["transport_status"])
+    print("Metadata status:", report["metadata_status"])
+    print("Revision status:", report["revision_status"])
+
+    validation = report.get("metadata_validation", {})
+
+    for warning in validation.get("warnings", []):
+        print("[WARNING]", warning)
+
+    for error in validation.get("errors", []):
+        print("[ERROR]", error)
+
+    comparison = report.get("revision_comparison", {})
+
+    for detail in comparison.get("details", []):
+        print("[REVISION]", detail)
     print("Payload bytes:", report.get("payload_bytes"))
     print("Payload SHA-256:", report.get("payload_sha256"))
     print("Report:", path)
@@ -230,11 +310,17 @@ def main():
 
     print("Automatic catalog acquisition: disabled")
 
+    if report["status"] == "DEGRADED":
+        print("[DEGRADED] Provider metadata incomplete")
+        raise SystemExit(2)
+
     if report["status"] != "PASS":
         raise SystemExit(1)
 
     print("[PASS] RAD-P10-001")
 
-with (ROOT / "state/acquisition.lock").open("a") as lock:
-    fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-    main()
+if __name__ == "__main__":
+
+    with (ROOT / "state/acquisition.lock").open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        main()

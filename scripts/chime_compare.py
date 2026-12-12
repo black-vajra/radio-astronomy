@@ -12,7 +12,10 @@ from datetime import datetime, timezone
 ROOT = Path("/home/sable/radio-live")
 DB = ROOT / "database/radio.sqlite3"
 
-VERSION = "1.0.0"
+VERSION = "1.1.0"
+
+from chime_history import select_inventories
+from chime_metadata import compare_inventories
 
 def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
@@ -71,7 +74,8 @@ def inventory(report):
             versions[version] = release
 
         require(
-            catalog["latest_version"] in versions,
+            not catalog["published"]
+            or catalog["latest_version"] in versions,
             "Latest version missing from inventory"
         )
 
@@ -85,18 +89,14 @@ def main():
 
     before = digest(DB)
 
-    reports = []
+    validated, rejected = select_inventories(ROOT)
 
-    for path in sorted(
-        (ROOT / "reports").glob("chime-monitor-*.json")
-    ):
+    require(validated, "No validated complete inventories")
 
-        report = json.loads(path.read_text())
-
-        if report.get("status") == "PASS":
-            reports.append((path, report))
-
-    require(reports, "No successful inventory reports")
+    reports = [
+        (item.report_path, json.loads(item.report_path.read_text()))
+        for item in reversed(validated)
+    ]
 
     current_path, current_report = reports[-1]
     current = inventory(current_report)
@@ -105,6 +105,8 @@ def main():
 
     if len(reports) >= 2:
         previous = inventory(reports[-2][1])
+
+    print("Rejected inventory reports:", len(rejected))
 
     print("Current inventory:", current_path.name)
     print("Successful inventory checks:", len(reports))
@@ -174,6 +176,22 @@ def main():
         version = catalog["latest_version"]
         key = (cid, version)
 
+        if not catalog["published"]:
+
+            results.append({
+                "catalog_id": cid,
+                "name": catalog.get("name", cid),
+                "latest_version": version,
+                "published": False,
+                "remote_rows": None,
+                "local_rows": None,
+                "local_identities": None,
+                "status": "UNPUBLISHED_CATALOG"
+            })
+
+            print(cid, "UNPUBLISHED_CATALOG")
+            continue
+
         remote_rows = catalog["counts"]["rows"]
 
         identities, rows = coverage.get(key, (0, 0))
@@ -227,27 +245,33 @@ def main():
 
     else:
 
+        revision = compare_inventories(
+            {"catalogs": list(current.values())},
+            {"catalogs": list(previous.values())}
+        )
+
+        require(
+            revision.status in ("UNCHANGED", "CHANGE_DETECTED"),
+            "Unable to validate scientific revision comparison"
+        )
+
         for cid in sorted(
-            set(current) | set(previous)
+            set(revision.added)
+            | set(revision.removed)
+            | set(revision.changed)
         ):
 
-            if cid not in previous:
+            if cid in revision.added:
                 change = "CATALOG_ADDED_TO_INVENTORY"
-
-            elif cid not in current:
+            elif cid in revision.removed:
                 change = "CATALOG_REMOVED_FROM_INVENTORY"
-
             elif (
                 current[cid]["latest_version"]
                 != previous[cid]["latest_version"]
             ):
                 change = "LATEST_VERSION_CHANGED"
-
-            elif current[cid] != previous[cid]:
-                change = "METADATA_CHANGED"
-
             else:
-                continue
+                change = "SCIENTIFIC_METADATA_CHANGED"
 
             changes.append({
                 "catalog_id": cid,
@@ -315,6 +339,7 @@ def main():
     print("[PASS] RAD-P10-002")
     print("No network requests performed.")
 
-with (ROOT / "state/acquisition.lock").open("a") as lock:
-    fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-    main()
+if __name__ == "__main__":
+    with (ROOT / "state/acquisition.lock").open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        main()

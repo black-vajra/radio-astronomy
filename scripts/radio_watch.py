@@ -6,6 +6,13 @@ import shutil
 import sqlite3
 import argparse
 
+from chime_history import select_baseline
+from chime_metadata import decode_inventory, validate_inventory
+
+import hashlib
+import re
+
+
 from pathlib import Path
 from datetime import datetime, timezone
 
@@ -34,6 +41,83 @@ def latest_report(pattern, successful=False):
             continue
 
     return None, {}
+
+def latest_remote_attempt():
+
+    candidates = []
+
+    for path in (ROOT / "reports").glob("chime-monitor-*.json"):
+
+        try:
+            report = decode_inventory(path.read_bytes())
+            stamp = datetime.fromisoformat(report["completed_utc"])
+
+            if stamp.tzinfo is None:
+                raise ValueError("Missing timestamp timezone")
+
+            candidates.append((stamp, path.name, path, report))
+
+        except (OSError, ValueError, TypeError, KeyError) as exc:
+            print(f"[WARNING] Rejected report {path.name}: {exc}")
+
+    if not candidates:
+        return None, {}
+
+    _, _, path, report = max(candidates, key=lambda item: item[:2])
+
+    return path, report
+
+
+def remote_status(report):
+
+    if not report:
+        return "UNKNOWN", "UNKNOWN", "UNKNOWN"
+
+    if report.get("http_status") != 200:
+        return "FAIL", "UNKNOWN", "UNKNOWN"
+
+    transport = report.get("transport_status", "PASS")
+
+    if transport != "PASS":
+        return transport, "UNKNOWN", "UNKNOWN"
+
+    try:
+        sha = report["payload_sha256"]
+
+        if not re.fullmatch(r"[0-9a-f]{64}", sha):
+            raise ValueError("Invalid fingerprint")
+
+        path = ROOT / "raw/chime-inventory" / f"{sha}.json"
+
+        if path.is_symlink():
+            raise ValueError("Unexpected symbolic link")
+
+        if report["payload_path"] != str(path.relative_to(ROOT)):
+            raise ValueError("Payload path mismatch")
+
+        payload = path.read_bytes()
+
+        if hashlib.sha256(payload).hexdigest() != sha:
+            raise ValueError("Fingerprint mismatch")
+
+        if len(payload) != report["payload_bytes"]:
+            raise ValueError("Payload size mismatch")
+
+    except (OSError, ValueError, TypeError, KeyError):
+        return transport, "UNKNOWN", "FAIL"
+
+    try:
+        data = decode_inventory(payload)
+    except (ValueError, UnicodeError):
+        return transport, "INVALID", "PASS"
+
+    if data != report.get("inventory"):
+        return transport, "UNKNOWN", "FAIL"
+
+    result = validate_inventory(data)
+
+    return transport, result.status, "PASS"
+
 
 def age(timestamp):
 
@@ -142,10 +226,12 @@ def render(cycle):
         conn.close()
 
     _, health = latest_report("radio-health-*.json")
-    _, remote = latest_report("chime-monitor-*.json")
-    _, success = latest_report(
-        "chime-monitor-*.json",
-        successful=True
+    _, remote = latest_remote_attempt()
+    baseline, rejected = select_baseline(ROOT)
+
+    success = (
+        {"completed_utc": baseline.completed_utc}
+        if baseline is not None else {}
     )
 
     _, comparison = latest_report(
@@ -190,10 +276,15 @@ def render(cycle):
 
     for catalog in comparison.get("catalogs", []):
 
+        local = catalog.get("local_rows")
+        remote_rows = catalog.get("remote_rows")
+
+        local_text = str(local) if local is not None else "N/A"
+        remote_text = str(remote_rows) if remote_rows is not None else "N/A"
+
         print(
             f"{catalog['catalog_id']:14s}",
-            f"{catalog['local_rows']:5d}/"
-            f"{catalog['remote_rows']:<5d}",
+            f"{local_text:>5s}/{remote_text:<5s}",
             catalog["status"]
         )
 
@@ -205,14 +296,25 @@ def render(cycle):
     print("Last health report age:",
           age(health.get("generated_utc")))
 
-    print("Latest remote check:",
-          remote.get("status", "Unknown"))
+    transport, metadata, integrity = remote_status(remote)
 
-    print("Last successful remote check:",
+    print("Latest remote attempt:",
+          remote.get("completed_utc", "Unknown"))
+
+    print("Transport status:", transport)
+    print("Metadata status:", metadata)
+    print("Payload integrity:", integrity)
+
+    print("Last validated complete inventory:",
           success.get("completed_utc", "Unknown"))
 
-    print("Remote check age:",
+    print("Validated inventory age:",
           age(success.get("completed_utc")))
+
+    print("Latest recorded revision status:",
+          remote.get("revision_status", "UNKNOWN"))
+
+    print("Rejected baseline candidates:", len(rejected))
 
     print("Revision comparison available:",
           comparison.get(
@@ -233,42 +335,43 @@ def render(cycle):
     print("Automatic acquisition:",
           config["acquisition"]["enabled"])
 
-    print("Remote polling: DISABLED")
+    print("Dashboard remote polling: DISABLED")
     print("Mode: LOCAL MONITORING")
     print("Network requests this cycle: 0")
     print("=" * 66, flush=True)
 
-parser = argparse.ArgumentParser()
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
 
-parser.add_argument(
-    "--interval", type=int, default=30
-)
+    parser.add_argument(
+        "--interval", type=int, default=30
+    )
 
-parser.add_argument(
-    "--cycles", type=int, default=0
-)
+    parser.add_argument(
+        "--cycles", type=int, default=0
+    )
 
-args = parser.parse_args()
+    args = parser.parse_args()
 
-if args.interval < 5 or args.cycles < 0:
-    parser.error("Invalid monitoring interval or cycle count")
+    if args.interval < 5 or args.cycles < 0:
+        parser.error("Invalid monitoring interval or cycle count")
 
-cycle = 0
+    cycle = 0
 
-try:
-    while True:
+    try:
+        while True:
 
-        cycle += 1
+            cycle += 1
 
-        try:
-            render(cycle)
-        except Exception as exc:
-            print("[FAIL] Monitoring cycle:", exc, flush=True)
+            try:
+                render(cycle)
+            except Exception as exc:
+                print("[FAIL] Monitoring cycle:", exc, flush=True)
 
-        if args.cycles and cycle >= args.cycles:
-            break
+            if args.cycles and cycle >= args.cycles:
+                break
 
-        time.sleep(args.interval)
+            time.sleep(args.interval)
 
-except KeyboardInterrupt:
-    print("\nMonitor stopped cleanly.")
+    except KeyboardInterrupt:
+        print("\nMonitor stopped cleanly.")
