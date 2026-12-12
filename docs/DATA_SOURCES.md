@@ -140,3 +140,18 @@ checksums and repeatable ingestion before production activation.
 
 No bulk spectral or image acquisition without explicit
 selection and storage policies.
+
+## December 12 provider reconciliation
+
+CHIME recurring inventory monitoring is operational.
+
+Breakthrough Listen APF and GBT product acquisition
+is demonstrated through existing preserved holdings.
+
+Full scientific validation, reusable provider adapters
+and recurring multi-provider acquisition remain pending.
+
+See:
+
+- [Scientific inventory](SCIENTIFIC-INVENTORY.md)
+- [Provider access registry](PROVIDER-ACCESS-REGISTRY.md)

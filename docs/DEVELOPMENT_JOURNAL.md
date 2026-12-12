@@ -609,3 +609,31 @@ No scientific databases, acquisition services,
 storage devices or provider scripts were modified.
 
 Final publication validation remains pending.
+
+## 2026-12-12 — Operational and scientific reconciliation
+
+Completed Pavilion monitoring audit, journal access
+correction, longitudinal response analysis, provider
+metadata discrepancy characterization, APF and GBT
+product inventory, Bitshuffle dependency resolution,
+and Z890 workstation readiness assessment.
+
+222 monitoring reports were examined. Eleven HTTP 200
+responses contained degraded metadata and two requests
+failed. Original payloads were preserved and the
+canonical database remained unchanged during all runs.
+
+Eight optical FITS products and ten radio HDF5 products
+were fingerprinted. All radio products passed
+representative numerical decoding after installation
+of hdf5plugin in the Pavilion virtual environment.
+
+Three unpublished provider prototypes remain preserved.
+
+The repository baseline was synchronized between the
+Pavilion, Z890 and GitHub before documentation work.
+
+Scientific analysis remains pending.
+
+Complete evidence and continuation:
+[December 12 checkpoint](checkpoints/2026-12-12.md).

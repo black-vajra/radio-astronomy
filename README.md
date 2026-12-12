@@ -130,3 +130,27 @@ export and defensive-intelligence consumption requirements.
 The Pavilion remains the authoritative acquisition host.
 The planned Z890 operating environment transition does
 not relocate Pavilion acquisition infrastructure.
+
+## December 12, 2026 — Scientific development checkpoint
+
+The Pavilion now demonstrates sustained CHIME catalogue
+monitoring, independent raw payload preservation and
+sample-level validation of Breakthrough Listen radio
+and optical observational products.
+
+Canonical CHIME holdings comprise 5045 Catalog 2 rows.
+
+Additional preserved products include eight APF FITS
+exposures and ten GBT HDF5 filterbanks.
+
+Automatic catalogue ingestion remains disabled.
+The Z890 is ready for independent analysis development,
+but its scientific environment is not yet implemented.
+
+Current authoritative checkpoint:
+
+- [December 12 checkpoint](docs/checkpoints/2026-12-12.md)
+- [Scientific inventory](docs/SCIENTIFIC-INVENTORY.md)
+- [Research programs](docs/RESEARCH-PROGRAMS.md)
+- [Provider access registry](docs/PROVIDER-ACCESS-REGISTRY.md)
+- [Z890 analysis](docs/Z890-ANALYSIS.md)

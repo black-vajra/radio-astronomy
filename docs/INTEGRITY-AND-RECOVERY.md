@@ -219,3 +219,19 @@ this reconciliation.
 - [Engineering state](ENGINEERING_STATE.md)
 - [Cross-project evidence](CROSS-PROJECT-EVIDENCE.md)
 - [Development journal](DEVELOPMENT_JOURNAL.md)
+
+## December 12 integrity reconciliation
+
+- CHIME inventory payload checksums: 2/2 verified.
+- Canonical SQLite quick_check: OK.
+- APF content-addressed file validation: 8/8.
+- GBT content-addressed file validation: 10/10.
+- GBT representative array decoding: 10/10.
+
+These checks do not establish complete calibration,
+full-array readability or independent backup recovery.
+
+The expanded Breakthrough Listen archive requires
+fresh backup and restoration acceptance.
+
+See [December 12 checkpoint](checkpoints/2026-12-12.md).

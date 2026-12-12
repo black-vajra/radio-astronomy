@@ -174,3 +174,16 @@ backups.
 
 The proposed broader Z890 backup infrastructure must
 not introduce a mandatory acquisition dependency.
+
+## December 12 Z890 readiness
+
+The SableLinux Z890 research volume is mounted and
+writable. Independent SSH access to the Pavilion and
+GitHub authentication are verified.
+
+A separate computational environment and consistent
+scientific export pathway remain to be implemented.
+
+The Pavilion retains independent acquisition authority.
+
+See [Z890 analysis](Z890-ANALYSIS.md).

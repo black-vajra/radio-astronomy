@@ -218,3 +218,35 @@ Do not infer continuous acquisition from successful manual queries.
 6. Implement and validate one non-CHIME ingestion adapter.
 7. Validate recovery, snapshots and scheduling.
 8. Update this document against actual runtime output.
+
+## 2026-12-12 — Superseding operational checkpoint
+
+| Gate | Status |
+|---|---|
+| Pavilion runtime | PASS |
+| Journal access | PASS |
+| GitHub synchronization | PASS |
+| CHIME Catalog 2 preservation | PASS |
+| SQLite quick_check | PASS |
+| Scheduled CHIME inventory monitoring | PASS |
+| Longitudinal monitoring assessment | PASS |
+| Metadata degradation handling | PARTIAL |
+| Automatic catalogue ingestion | DISABLED |
+| Remaining CHIME integration | PARTIAL |
+| APF product structural validation | PASS |
+| GBT product sample decoding | PASS |
+| Full scientific array validation | PENDING |
+| Provider manifest reconciliation | PENDING |
+| Generic provider adapter | PENDING |
+| Independent expanded-archive backup | UNVERIFIED |
+| Z890 readiness | PASS |
+| Z890 scientific environment | PENDING |
+| Consistent scientific exports | PENDING |
+
+Monitoring is operational but metadata completeness
+validation requires improvement before automatic ingestion.
+
+RAD-P23 remains unfinished.
+
+Detailed evidence:
+[December 12 checkpoint](checkpoints/2026-12-12.md).
