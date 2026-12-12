@@ -10,7 +10,9 @@ import tempfile
 
 from pathlib import Path
 from datetime import datetime, timezone
-from urllib.request import Request, urlopen
+from urllib.request import (
+    Request, build_opener, HTTPSHandler, HTTPRedirectHandler
+)
 from urllib.error import HTTPError
 
 import chime_acquire as adapter
@@ -33,6 +35,23 @@ VERSION = "0.2.0"
 URL = "https://chime-frb.ca/api/v1/catalogs"
 LIMIT = 1048576
 
+class RejectRedirect(HTTPRedirectHandler):
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        raise HTTPError(
+            req.full_url, code,
+            "HTTP redirect rejected", headers, fp
+        )
+
+
+def urlopen(request, context, timeout):
+    opener = build_opener(
+        HTTPSHandler(context=context),
+        RejectRedirect()
+    )
+    return opener.open(request, timeout=timeout)
+
+
 def utc():
     return datetime.now(timezone.utc).isoformat()
 
@@ -50,17 +69,27 @@ def save(path, data, mode=0o600):
         with os.fdopen(fd, "wb") as handle:
             handle.write(data)
             handle.flush()
+            os.fchmod(handle.fileno(), mode)
             os.fsync(handle.fileno())
 
-        os.chmod(temporary, mode)
         os.link(temporary, path)
+
+        dfd = os.open(path.parent, os.O_DIRECTORY)
+        try:
+            os.fsync(dfd)
+        finally:
+            os.close(dfd)
 
     finally:
         os.unlink(temporary)
 
 def main():
 
-    adapter.storage_check()
+    try:
+        adapter.storage_check()
+    except Exception as exc:
+        print("[FAIL] Storage prerequisite:", exc, flush=True)
+        raise SystemExit(1) from exc
 
     started = utc()
 
@@ -68,7 +97,11 @@ def main():
         "%Y%m%dT%H%M%S%fZ"
     )
 
-    before = digest(DB.read_bytes())
+    try:
+        before = digest(DB.read_bytes())
+    except Exception as exc:
+        print("[FAIL] Database prerequisite:", exc, flush=True)
+        raise SystemExit(1) from exc
 
     report = {
         "monitor_version": VERSION,
@@ -132,6 +165,9 @@ def main():
             ROOT / "raw/chime-inventory"
             / f"{sha}.json"
         )
+
+        if path.is_symlink():
+            raise RuntimeError("Unexpected inventory payload symlink")
 
         if path.exists():
 
@@ -250,9 +286,11 @@ def main():
 
         if isinstance(exc, HTTPError):
             report["http_status"] = exc.code
-            report["retry_after"] = exc.headers.get(
-                "Retry-After"
+            report["retry_after"] = (
+                exc.headers.get("Retry-After")
+                if exc.headers is not None else None
             )
+            exc.close()
 
         report["error"] = str(exc)
 
@@ -260,11 +298,16 @@ def main():
 
     report["completed_utc"] = utc()
 
-    report["canonical_database_unchanged"] = (
-        digest(DB.read_bytes()) == before
-    )
+    try:
+        report["canonical_database_unchanged"] = (
+            digest(DB.read_bytes()) == before
+        )
+    except Exception as exc:
+        report["canonical_database_unchanged"] = None
+        report["database_verification_error"] = str(exc)
+        print("[FAIL] Final database verification:", exc)
 
-    if not report["canonical_database_unchanged"]:
+    if report["canonical_database_unchanged"] is not True:
         report["status"] = "FAIL"
 
     path = (
@@ -319,8 +362,26 @@ def main():
 
     print("[PASS] RAD-P10-001")
 
-if __name__ == "__main__":
+def run_locked():
 
-    with (ROOT / "state/acquisition.lock").open("a") as lock:
-        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    try:
+        lock = (ROOT / "state/acquisition.lock").open("a")
+    except OSError as exc:
+        print("[FAIL] Acquisition lock access:", exc, flush=True)
+        raise SystemExit(1) from exc
+
+    with lock:
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError as exc:
+            print("[FAIL] Acquisition lock occupied", flush=True)
+            raise SystemExit(1) from exc
+        except OSError as exc:
+            print("[FAIL] Acquisition lock error:", exc, flush=True)
+            raise SystemExit(1) from exc
+
         main()
+
+
+if __name__ == "__main__":
+    run_locked()
