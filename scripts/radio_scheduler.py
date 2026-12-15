@@ -8,7 +8,7 @@ from datetime import datetime, timezone, timedelta
 
 ROOT = Path.home() / "radio-live"
 
-VERSION = "0.2.0"
+VERSION = "0.3.0"
 
 from chime_history import select_baseline
 
@@ -23,8 +23,8 @@ TASKS = {
     "chime_inventory": {
         "pattern": "chime-monitor-*.json",
         "timestamp": "completed_utc",
-        "interval": 86400,
-        "retry": 3600,
+        "interval": 1800,
+        "retry": 1800,
         "network": True
     }
 }
@@ -122,18 +122,23 @@ def self_test():
          None, "CLOCK_REVIEW")
     ]
 
-    for label, attempt, success, expected in cases:
+    for name, task in TASKS.items():
 
-        actual, _ = evaluate(
-            now, attempt, success, 86400, 3600
-        )
+        for label, attempt, success, expected in cases:
 
-        if actual != expected:
-            raise RuntimeError(
-                f"{label}: expected {expected}, got {actual}"
+            actual, _ = evaluate(
+                now, attempt, success,
+                task["interval"], task["retry"]
             )
 
-        print("[PASS]", label)
+            if actual != expected:
+                raise RuntimeError(
+                    f"{name}: {label}: "
+                    f"expected {expected}, got {actual}"
+                )
+
+            print(f"[PASS] {name}: {label}")
+
 
 def main():
 

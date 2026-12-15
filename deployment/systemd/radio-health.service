@@ -1,0 +1,29 @@
+[Unit]
+Description=Radio Astronomy Scientific Archive Health Check
+After=local-fs.target
+
+[Service]
+Type=oneshot
+User=sable
+Group=sable
+WorkingDirectory=/home/sable/radio-live
+ExecStart=/usr/bin/python3 -B -u /home/sable/radio-live/scripts/radio_health.py
+
+TimeoutStartSec=120
+Restart=no
+Nice=10
+MemoryMax=256M
+TasksMax=32
+
+NoNewPrivileges=yes
+PrivateTmp=yes
+PrivateNetwork=yes
+ProtectSystem=strict
+ProtectHome=read-only
+
+ReadWritePaths=/home/sable/radio-live/reports
+ReadWritePaths=/home/sable/radio-live/state
+
+UMask=0077
+StandardOutput=journal
+StandardError=journal

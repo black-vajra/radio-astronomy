@@ -7,6 +7,7 @@ import sqlite3
 import hashlib
 import os
 import tempfile
+from contextlib import closing
 
 from pathlib import Path
 from datetime import datetime, timezone, timedelta
@@ -32,221 +33,253 @@ def main():
         (ROOT / "config/project.json").read_text()
     )
 
-    conn = sqlite3.connect(
+    with closing(sqlite3.connect(
         DB.as_uri() + "?mode=ro",
         uri=True
-    )
+    )) as conn:
 
-    conn.row_factory = sqlite3.Row
-    conn.execute("PRAGMA query_only = ON")
+        conn.row_factory = sqlite3.Row
+        conn.execute("PRAGMA query_only = ON")
 
-    report = {
-        "report_version": "1.0.0",
-        "generated_utc": utc(),
-        "host": os.uname().nodename,
-        "database_sha256": digest(DB),
-        "counts": {},
-        "catalogs": [],
-        "warnings": []
-    }
+        report = {
+            "report_version": "1.1.0",
+            "generated_utc": utc(),
+            "host": os.uname().nodename,
+            "database_sha256": digest(DB),
+            "counts": {},
+            "catalogs": [],
+            "warnings": []
+        }
 
-    print("RAD-P08-001 — OPERATIONAL HEALTH")
-    print("UTC:", report["generated_utc"])
+        print("RAD-P08-001 — OPERATIONAL HEALTH")
+        print("UTC:", report["generated_utc"])
 
-    print("\n=== ARCHIVE INVENTORY ===")
+        print("\n=== ARCHIVE INVENTORY ===")
 
-    for table in (
-        "sources",
-        "catalog_releases",
-        "fetch_runs",
-        "raw_payloads",
-        "source_records",
-        "observations",
-        "observation_links",
-        "checkpoints"
-    ):
-        count = conn.execute(
-            f"SELECT COUNT(*) FROM {table}"
-        ).fetchone()[0]
-
-        report["counts"][table] = count
-        print(f"{table:24s} {count:8d}")
-
-    schema_version = conn.execute(
-        "PRAGMA user_version"
-    ).fetchone()[0]
-
-    report["schema_version"] = schema_version
-
-    if schema_version == 2:
         for table in (
-            "radio_localizations",
-            "localization_links",
-            "optical_host_candidates",
-            "persistent_radio_measurements",
-            "cross_catalog_links"
+            "sources",
+            "catalog_releases",
+            "fetch_runs",
+            "raw_payloads",
+            "source_records",
+            "observations",
+            "observation_links",
+            "checkpoints"
         ):
             count = conn.execute(
                 f"SELECT COUNT(*) FROM {table}"
             ).fetchone()[0]
 
             report["counts"][table] = count
-            print(f"{table:32s} {count:8d}")
+            print(f"{table:24s} {count:8d}")
 
-    print("\n=== ACQUISITION HISTORY ===")
+        schema_version = conn.execute(
+            "PRAGMA user_version"
+        ).fetchone()[0]
 
-    report["fetch_status"] = dict(conn.execute("""
-        SELECT status, COUNT(*)
-        FROM fetch_runs
-        GROUP BY status
-    """).fetchall())
+        report["schema_version"] = schema_version
 
-    for status, count in report["fetch_status"].items():
-        print(status, count)
+        if schema_version not in (1, 2):
+            raise RuntimeError(
+                f"Unsupported database schema: {schema_version}"
+            )
 
-    report["last_successful_fetch"] = conn.execute("""
-        SELECT MAX(completed_utc)
-        FROM fetch_runs
-        WHERE status = 'success'
-    """).fetchone()[0]
+        if schema_version == 2:
+            for table in (
+                "radio_localizations",
+                "localization_links",
+                "optical_host_candidates",
+                "persistent_radio_measurements",
+                "cross_catalog_links"
+            ):
+                count = conn.execute(
+                    f"SELECT COUNT(*) FROM {table}"
+                ).fetchone()[0]
 
-    print("Last successful retrieval:",
-          report["last_successful_fetch"])
+                report["counts"][table] = count
+                print(f"{table:32s} {count:8d}")
 
-    print("\n=== CATALOG COVERAGE AND FRESHNESS ===")
+        print("\n=== ACQUISITION HISTORY ===")
 
-    releases = conn.execute("""
-        SELECT source_id, catalog_id,
-               version, published_at, expected_rows
-        FROM catalog_releases
-    """).fetchall()
+        report["fetch_status"] = dict(conn.execute("""
+            SELECT status, COUNT(*)
+            FROM fetch_runs
+            GROUP BY status
+        """).fetchall())
 
-    epoch = datetime(
-        1858, 11, 17, tzinfo=timezone.utc
-    )
+        for status, count in report["fetch_status"].items():
+            print(status, count)
 
-    for release in releases:
+        report["last_successful_fetch"] = conn.execute("""
+            SELECT MAX(completed_utc)
+            FROM fetch_runs
+            WHERE status = 'success'
+        """).fetchone()[0]
 
-        item = dict(release)
+        print("Last successful retrieval:",
+              report["last_successful_fetch"])
 
-        actual, identities, earliest, latest = conn.execute("""
-            SELECT COUNT(*),
-                   COUNT(DISTINCT o.record_id),
-                   MIN(o.mjd_400),
-                   MAX(o.mjd_400)
-            FROM observations o
-            JOIN source_records s
-              ON s.record_id = o.record_id
-            WHERE s.source_id = ?
-              AND s.catalog_id = ?
-              AND o.catalog_version = ?
-        """, (
-            release["source_id"],
-            release["catalog_id"],
-            release["version"]
-        )).fetchone()
+        print("\n=== CATALOG COVERAGE AND FRESHNESS ===")
 
-        item["record_type"] = "burst_measurement"
+        releases = conn.execute("""
+            SELECT source_id, catalog_id,
+                   version, published_at, expected_rows
+            FROM catalog_releases
+        """).fetchall()
 
-        if (
-            schema_version == 2
-            and release["catalog_id"] == "outriggers1"
-            and release["source_id"] == "chime-frb"
-        ):
-            actual, identities = conn.execute("""
+        epoch = datetime(
+            1858, 11, 17, tzinfo=timezone.utc
+        )
+
+        for release in releases:
+
+            item = dict(release)
+
+            actual, identities, earliest, latest = conn.execute("""
                 SELECT COUNT(*),
-                       COUNT(DISTINCT native_event_id)
-                FROM radio_localizations
-                WHERE source_id = ?
-                  AND catalog_id = ?
-                  AND catalog_version = ?
+                       COUNT(DISTINCT o.record_id),
+                       MIN(o.mjd_400),
+                       MAX(o.mjd_400)
+                FROM observations o
+                JOIN source_records s
+                  ON s.record_id = o.record_id
+                WHERE s.source_id = ?
+                  AND s.catalog_id = ?
+                  AND o.catalog_version = ?
             """, (
                 release["source_id"],
                 release["catalog_id"],
                 release["version"]
             )).fetchone()
 
-            earliest = None
-            latest = None
-            item["record_type"] = "radio_localization"
+            item["record_type"] = "burst_measurement"
 
-        item["archived_rows"] = actual
-        item["distinct_native_records"] = identities
-        item["coverage_percent"] = (
-            identities / release["expected_rows"] * 100
-        )
+            if (
+                schema_version == 2
+                and release["catalog_id"] == "outriggers1"
+                and release["source_id"] == "chime-frb"
+            ):
+                actual, identities = conn.execute("""
+                    SELECT COUNT(*),
+                           COUNT(DISTINCT native_event_id)
+                    FROM radio_localizations
+                    WHERE source_id = ?
+                      AND catalog_id = ?
+                      AND catalog_version = ?
+                """, (
+                    release["source_id"],
+                    release["catalog_id"],
+                    release["version"]
+                )).fetchone()
 
-        item["earliest_mjd"] = earliest
-        item["latest_mjd"] = latest
+                earliest = None
+                latest = None
+                item["record_type"] = "radio_localization"
 
-        if earliest is not None:
-            item["earliest_observation_utc_approx"] = (
-                epoch + timedelta(days=earliest)
-            ).isoformat()
+            item["archived_rows"] = actual
+            item["distinct_native_records"] = identities
+            expected = release["expected_rows"]
 
-        if latest is not None:
-            latest_date = epoch + timedelta(days=latest)
+            if type(expected) is not int or expected <= 0:
+                raise RuntimeError(
+                    "Invalid expected catalogue row count: "
+                    f"{release['catalog_id']}: {expected}"
+                )
 
-            item["latest_observation_utc_approx"] = (
-                latest_date.isoformat()
+            item["coverage_percent"] = (
+                identities / expected * 100
             )
 
-            item["observation_age_days"] = (
-                datetime.now(timezone.utc) - latest_date
-            ).days
+            item["earliest_mjd"] = earliest
+            item["latest_mjd"] = latest
 
-        item["published_version_complete"] = (
-            identities == release["expected_rows"]
-            and actual == identities
-        )
+            if earliest is not None:
+                item["earliest_observation_utc_approx"] = (
+                    epoch + timedelta(days=earliest)
+                ).isoformat()
 
-        report["catalogs"].append(item)
+            if latest is not None:
+                latest_date = epoch + timedelta(days=latest)
 
-        for key, value in item.items():
-            print(f"{key}: {value}")
+                item["latest_observation_utc_approx"] = (
+                    latest_date.isoformat()
+                )
 
-    print("\n=== RAW PAYLOAD INTEGRITY ===")
+                item["observation_age_days"] = (
+                    datetime.now(timezone.utc) - latest_date
+                ).days
 
-    verified = 0
-    raw_bytes = 0
-
-    for sha, relative, size in conn.execute("""
-        SELECT sha256, relative_path, size_bytes
-        FROM raw_payloads
-    """):
-        path = ROOT / relative
-
-        if (
-            path.is_symlink()
-            or not path.is_file()
-            or not path.resolve().is_relative_to(ROOT / "raw")
-            or path.stat().st_size != size
-            or digest(path) != sha
-        ):
-            raise RuntimeError(
-                f"Raw payload integrity failure: {relative}"
+            item["published_version_complete"] = (
+                identities == release["expected_rows"]
+                and actual == identities
             )
 
-        verified += 1
-        raw_bytes += size
+            report["catalogs"].append(item)
 
-    report["verified_raw_payloads"] = verified
-    report["raw_bytes"] = raw_bytes
+            for key, value in item.items():
+                print(f"{key}: {value}")
 
-    print("[PASS] Verified raw payloads:", verified)
+        print("\n=== RAW PAYLOAD INTEGRITY ===")
 
-    assert conn.execute(
-        "PRAGMA integrity_check"
-    ).fetchone()[0] == "ok"
+        verified = 0
+        raw_bytes = 0
 
-    assert conn.execute(
-        "PRAGMA foreign_key_check"
-    ).fetchall() == []
+        for sha, relative, size in conn.execute("""
+            SELECT sha256, relative_path, size_bytes
+            FROM raw_payloads
+        """):
+            path = ROOT / relative
 
-    print("[PASS] Database integrity")
-    print("[PASS] Foreign key integrity")
+            if (
+                path.is_symlink()
+                or not path.is_file()
+                or not path.resolve().is_relative_to(ROOT / "raw")
+                or path.stat().st_size != size
+                or digest(path) != sha
+            ):
+                raise RuntimeError(
+                    f"Raw payload integrity failure: {relative}"
+                )
 
-    conn.close()
+            verified += 1
+            raw_bytes += size
+
+        report["verified_raw_payloads"] = verified
+        report["raw_bytes"] = raw_bytes
+
+        print("[PASS] Verified raw payloads:", verified)
+
+        integrity = conn.execute(
+            "PRAGMA integrity_check"
+        ).fetchall()
+
+        if [row[0] for row in integrity] != ["ok"]:
+            raise RuntimeError("Database integrity check failed")
+
+        foreign_keys = conn.execute(
+            "PRAGMA foreign_key_check"
+        ).fetchall()
+
+        if foreign_keys:
+            raise RuntimeError("Foreign key integrity check failed")
+
+        print("[PASS] Database integrity")
+        print("[PASS] Foreign key integrity")
+
+
+    final_digest = digest(DB)
+
+    report["database_final_sha256"] = final_digest
+    report["canonical_database_unchanged"] = (
+        final_digest == report["database_sha256"]
+    )
+
+    if not report["canonical_database_unchanged"]:
+        raise RuntimeError(
+            "Canonical database changed during health check"
+        )
+
+    print("[PASS] Canonical database unchanged")
 
     print("\n=== STORAGE HEALTH ===")
 
@@ -320,13 +353,51 @@ def main():
 
         os.link(temporary, path)
 
+        dfd = os.open(path.parent, os.O_DIRECTORY)
+        try:
+            os.fsync(dfd)
+        finally:
+            os.close(dfd)
+
     finally:
         os.unlink(temporary)
 
     print("Report:", path)
     print("Report SHA-256:", digest(path))
-    print("[PASS] RAD-P08-001")
+    if report["status"] == "PASS":
+        print("[PASS] RAD-P08-001")
+    else:
+        print("[WARNING] RAD-P08-001")
+        raise SystemExit(2)
 
-with (ROOT / "state/acquisition.lock").open("a") as lock:
-    fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-    main()
+def run_locked():
+
+    try:
+        lock = (ROOT / "state/acquisition.lock").open("a")
+    except OSError as exc:
+        print("[FAIL] Acquisition lock access:", exc, flush=True)
+        raise SystemExit(1) from exc
+
+    with lock:
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError as exc:
+            print("[FAIL] Acquisition lock occupied", flush=True)
+            raise SystemExit(1) from exc
+        except OSError as exc:
+            print("[FAIL] Acquisition lock error:", exc, flush=True)
+            raise SystemExit(1) from exc
+
+        try:
+            main()
+        except Exception as exc:
+            print(
+                "[FAIL] Health check:",
+                type(exc).__name__, str(exc),
+                flush=True
+            )
+            raise SystemExit(1) from exc
+
+
+if __name__ == "__main__":
+    run_locked()

@@ -126,3 +126,61 @@ class SchedulerHistoryTests(unittest.TestCase):
         )
 
         self.assertEqual(status, "CLOCK_REVIEW")
+
+    def test_operational_policy_intervals(self):
+        health = scheduler.TASKS["local_health"]
+        chime = scheduler.TASKS["chime_inventory"]
+
+        self.assertEqual(health["interval"], 3600)
+        self.assertEqual(health["retry"], 3600)
+        self.assertEqual(chime["interval"], 1800)
+        self.assertEqual(chime["retry"], 1800)
+
+        self.assertFalse(health["network"])
+        self.assertTrue(chime["network"])
+
+    def test_success_eligibility_boundaries(self):
+        now = self.h.now
+
+        for name, task in scheduler.TASKS.items():
+            interval = task["interval"]
+
+            for offset, expected in (
+                (interval - 1, "WAIT"),
+                (interval, "DUE"),
+                (interval + 1, "DUE")
+            ):
+                with self.subTest(task=name, offset=offset):
+                    stamp = now - timedelta(seconds=offset)
+
+                    status, due = scheduler.evaluate(
+                        now, stamp, stamp,
+                        interval, task["retry"]
+                    )
+
+                    self.assertEqual(status, expected)
+                    self.assertEqual(
+                        due, stamp + timedelta(seconds=interval)
+                    )
+
+    def test_retry_eligibility_boundaries(self):
+        now = self.h.now
+
+        for name, task in scheduler.TASKS.items():
+            retry = task["retry"]
+
+            for offset, expected in (
+                (retry - 1, "RETRY_WAIT"),
+                (retry, "DUE"),
+                (retry + 1, "DUE")
+            ):
+                with self.subTest(task=name, offset=offset):
+                    attempt = now - timedelta(seconds=offset)
+
+                    status, _ = scheduler.evaluate(
+                        now, attempt,
+                        now - timedelta(days=2),
+                        task["interval"], retry
+                    )
+
+                    self.assertEqual(status, expected)

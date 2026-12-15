@@ -1,0 +1,12 @@
+[Unit]
+Description=Hourly Radio Astronomy Archive Health Verification
+
+[Timer]
+OnCalendar=*-*-* *:15:00
+Persistent=true
+AccuracySec=30s
+RandomizedDelaySec=30s
+Unit=radio-health.service
+
+[Install]
+WantedBy=timers.target
