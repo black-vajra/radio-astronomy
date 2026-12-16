@@ -156,3 +156,16 @@ Do not automatically initiate new provider downloads.
 - [Engineering state](ENGINEERING_STATE.md)
 - [Data sources](DATA_SOURCES.md)
 - [Development journal](DEVELOPMENT_JOURNAL.md)
+
+
+## Rubin-directed counterpart and SETI support — 2026-12-16
+
+Prioritize bounded, scientifically justified optical–radio corroboration and SETI-related survey work under the existing complementary evidence mission. Daily Rubin reviews (morning, afternoon and evening) will propose a small number of targets or explicitly report none. The Radio Astronomy project evaluates referrals independently; this is a prioritization objective, not removal of other established objectives or authorization for new scheduled acquisition.
+
+Architecture follows the [cross-project evidence specification](CROSS-PROJECT-EVIDENCE.md):
+
+1. Accept a versioned target-referral record containing canonical string IDs, source-report generation, optical reason, coordinates/frame/epoch/uncertainty, relevant time window and spectral range, scientific question, and resource budget. Missing identity/coordinate metadata blocks observational searches until resolved.
+2. Consult the provider registry and existing archive inventories first. Record candidate facility/collection, metadata/coverage/availability, frequency, epoch, angular resolution, sensitivity, access, and adapter maturity. Separate a proposed source from a verified relevant observation. Use targeted, bounded queries with positive controls and recorded provenance; no general open-ended surveys on behalf of a single target.
+3. Evaluate evidence with uncertainty-aware positional/temporal association, beam and blending checks, spectral/physical plausibility, independent catalog and image controls, and physically justified detectability estimates. A qualified non-detection requires verified coverage and usable sensitivity. Moving objects require ephemerides at the relevant observation epoch; no expansion of Rubin's restricted campaign. Do not equate unusual variability or a counterpart with a technosignature.
+4. Return a versioned evidence/limitation package and decision (validated association, candidate association, qualified non-detection, unavailable coverage/metadata, acquisition failure, or conflicting evidence) to Rubin. Deduplicate unchanged referrals and retain revision history. Preserve original evidence and provenance; no automatic reclassification.
+5. Keep authoritative acquisition on the Pavilion; independent analysis on Z890. No shared live SQLite dependency. Start with manual, bounded evaluations, then implement and validate approved adapters/exporters; no new services or timers until separately authorized. Future local inference can synthesize and propose referrals from validated structured reports but cannot manufacture measurements or independently authorize acquisition.
