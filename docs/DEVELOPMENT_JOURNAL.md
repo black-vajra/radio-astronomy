@@ -637,3 +637,20 @@ Scientific analysis remains pending.
 
 Complete evidence and continuation:
 [December 12 checkpoint](checkpoints/2026-12-12.md).
+
+
+## 2026-12-16 — Rubin-directed daily follow-up architecture
+
+Rubin morning publication 20261216T141614703029Z is the initial reporting input. Adopt a standing daily-referral section across morning, afternoon and evening reviews: a small number of scientifically justified targets, or explicit none. The revised [scientific objectives](OBJECTIVES.md) support the existing [cross-project evidence interface](CROSS-PROJECT-EVIDENCE.md) and provider registry. Maintain independent Pavilion acquisition and Z890 analysis. Prefer SETI-related survey work and targeted support of Rubin candidates; do not broaden provider acquisition indiscriminately.
+
+### Initial bounded review queue (proposals, not acquisition authorization)
+
+- **171193975370678326 (g):** existing Pavilion priority, not a duplicate new request. Rubin variability shortlist rank 9; three nights/visits, 18,758.4 nJy difference-flux range. Validate optical coordinates, uncertainties, flags and identity. Consider existing ASKAP/CASDA and NRAO archive/continuum sources after verifying coverage, resolution, epoch and sensitivity. No radio association established.
+- **170666303755911200 (i):** previously documented ALMA coverage metadata (four products including Band 7, proposal 2012.1.00602.S); prior ASKAP catalog query returned no matches within 60 arcsec. Rubin rank 8, four nights/six visits, 7,673.7 nJy range. Recover provider-native identifiers, verify actual footprint, product/access and sensitivity, then propose a bounded millimetre-product evaluation. No science products were downloaded in that prior ALMA pilot; no-match alone is not non-detection.
+- **313853517411385444:** new referral lead, four represented overnight detections; u-band historical rank 4 (3 nights, 10 visits, 18,001.6 nJy range) and i-band shortlist (3 nights, 8 visits, 75,513.6 nJy range). Optical identity, quality, coordinates and uncertainties are prerequisites. If scientifically warranted, evaluate radio continuum metadata in the existing registry before proposing product acquisition. No new physical classification or radio counterpart is established.
+
+All coordinates must come from validated optical evidence, not IDs. Re-evaluate only on materially new evidence; no claim that any of these targets is a technosignature. CHIME FRB association requires appropriate event timing and localization, not a generic continuum search. Breakthrough Listen data may be considered only where actual relevant target coverage and observing setup are verified. No new queries, scientific data downloads, database changes, adapters, timers or services were initiated by this journal update.
+
+### Implementation direction
+
+Proposed portable referral manifest with exact string IDs and source generation; provider-first coverage screening; bounded query/access control; uncertainty-aware positional/temporal association and sensitivity review; qualified negative results only with demonstrated applicable coverage; checksummed raw/evidence package and optional independent import into Rubin; local-inference-assisted reporting with deterministic evidence and human authorization. Keep daily output concise, include provider maturity and missing prerequisites, and explicitly state when no target is appropriate.
