@@ -654,3 +654,7 @@ All coordinates must come from validated optical evidence, not IDs. Re-evaluate 
 ### Implementation direction
 
 Proposed portable referral manifest with exact string IDs and source generation; provider-first coverage screening; bounded query/access control; uncertainty-aware positional/temporal association and sensitivity review; qualified negative results only with demonstrated applicable coverage; checksummed raw/evidence package and optional independent import into Rubin; local-inference-assisted reporting with deterministic evidence and human authorization. Keep daily output concise, include provider maturity and missing prerequisites, and explicitly state when no target is appropriate.
+
+## 2026-12-17 — RAD-ATLAS-001 coordinated investigation
+
+Pavilion morning health and CHIME monitoring passed (24/24 hourly and 48/48 half-hour reports); complete 5,045-record published catalog preserved; three unpublished provider prototypes unchanged. 3I/ATLAS manual pilot completed: 18/18 GBT headers, MAST 13145 public metadata (192 products), 13,561 verified Horizons epochs after offline reconciliation, 391,468 Rubin measurements screened, no positional leads, and a 7.6 MiB unified package with verified checksums. No complete radio/infrared observational product downloaded; no qualified non-detection or independent technosignature conclusion. See [checkpoint and RAD-ATLAS-002 proposal](checkpoints/2026-12-17-RAD-ATLAS-001.md). Existing independent acquisition, database, service, storage and recovery policy unchanged.
