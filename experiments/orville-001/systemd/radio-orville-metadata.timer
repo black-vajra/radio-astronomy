@@ -1,0 +1,11 @@
+[Unit]
+Description=Hourly Orville archive availability monitoring
+
+[Timer]
+OnCalendar=hourly
+Persistent=true
+RandomizedDelaySec=120
+Unit=radio-orville-metadata.service
+
+[Install]
+WantedBy=timers.target

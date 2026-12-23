@@ -1,0 +1,11 @@
+[Unit]
+Description=Orville contemporary radio archive metadata index
+
+[Service]
+Type=oneshot
+WorkingDirectory=%h/radio-dev-orville
+ExecStart=%h/radio-dev-orville/.venv/bin/python -u %h/radio-dev-orville/bin/orville-index.py
+UMask=0027
+Nice=10
+TimeoutStartSec=480
+NoNewPrivileges=true
