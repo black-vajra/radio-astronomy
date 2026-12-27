@@ -1,0 +1,12 @@
+[Unit]
+Description=ASKAP approved candidate catalogue release watcher
+
+[Service]
+Type=oneshot
+WorkingDirectory=%h/radio-live
+ExecStart=%h/radio-live/state/askap-auth-venv/bin/python -B %h/radio-live/state/askap-deployments/release-watch-0.1.0/askap_release_watch.py --config %h/radio-live/state/askap-deployments/release-watch-0.1.0/askap-release-watch.json --root %h/radio-live/raw/casda --credential %h/.local/state/radio-astronomy/credentials/casda-opal
+TimeoutStartSec=15min
+StandardInput=null
+Restart=no
+Nice=10
+UMask=0077

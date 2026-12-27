@@ -1,0 +1,19 @@
+{
+  "schema": "radio-askap-release-watch/1",
+  "target": {
+    "name": "SN 2026amom",
+    "rubin_object_id": "171281956426219583",
+    "ra_deg": 61.760592,
+    "dec_deg": -48.587600
+  },
+  "products": [
+    {
+      "dataset": "catalogue-56883",
+      "observation": "ASKAP-91120"
+    },
+    {
+      "dataset": "catalogue-57101",
+      "observation": "ASKAP-91177"
+    }
+  ]
+}

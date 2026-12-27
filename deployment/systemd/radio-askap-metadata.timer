@@ -1,0 +1,10 @@
+[Unit]
+Description=Hourly ASKAP archive lifecycle monitoring
+
+[Timer]
+OnCalendar=*-*-* *:35:00
+Persistent=true
+AccuracySec=1min
+
+[Install]
+WantedBy=timers.target

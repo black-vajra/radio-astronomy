@@ -658,3 +658,18 @@ Proposed portable referral manifest with exact string IDs and source generation;
 ## 2026-12-17 — RAD-ATLAS-001 coordinated investigation
 
 Pavilion morning health and CHIME monitoring passed (24/24 hourly and 48/48 half-hour reports); complete 5,045-record published catalog preserved; three unpublished provider prototypes unchanged. 3I/ATLAS manual pilot completed: 18/18 GBT headers, MAST 13145 public metadata (192 products), 13,561 verified Horizons epochs after offline reconciliation, 391,468 Rubin measurements screened, no positional leads, and a 7.6 MiB unified package with verified checksums. No complete radio/infrared observational product downloaded; no qualified non-detection or independent technosignature conclusion. See [checkpoint and RAD-ATLAS-002 proposal](checkpoints/2026-12-17-RAD-ATLAS-001.md). Existing independent acquisition, database, service, storage and recovery policy unchanged.
+
+## 2026-12-27 — RAD-SOUTH southern radio astronomy
+
+Implemented independent ASKAP metadata monitoring and bounded
+candidate-directed release acquisition on the Pavilion.
+Validated authenticated scientific catalogue retrieval,
+provider checksum verification, duplicate prevention and
+independent acquisition reproducibility.
+
+Established MWA public metadata connectivity and authenticated
+MeerKAT metadata retrieval with automatic token refresh.
+
+Detailed scientific and engineering acceptance, limitations and
+outstanding deployment checks:
+[2026-12-27 RAD-SOUTH checkpoint](checkpoints/2026-12-27-RAD-SOUTH.md).

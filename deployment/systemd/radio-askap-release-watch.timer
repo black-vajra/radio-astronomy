@@ -1,0 +1,10 @@
+[Unit]
+Description=Hourly review of approved ASKAP catalogue releases
+
+[Timer]
+OnCalendar=*-*-* *:45:00
+Persistent=true
+AccuracySec=1min
+
+[Install]
+WantedBy=timers.target
